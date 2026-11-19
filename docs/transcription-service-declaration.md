@@ -42,7 +42,7 @@ through the environment of its container, under the variable names below.
 | --- | --- | --- | --- |
 | `serviceName` | `SERVICE_NAME` | string, unique on the gateway | Identifier, kept on every transcription made by the service |
 | `label.desc` | `GATEWAY_DESCRIPTION` | JSON object by locale, `{"en": "...", "fr": "..."}` | Name shown to the users |
-| `model_type` | `MODEL_TYPE` | string, one of the values of 2.1 | Which model the service runs: the routing and the request depend on it (2.1) |
+| `model_type` | `MODEL_TYPE` | string naming one of the values of 2.1 | Which model the service runs: the routing and the request depend on it (2.1) |
 | `language` | `LANGUAGE` | comma-separated codes, `*` for detection | Languages the service handles (2.2) |
 | `security_level` | `SECURITY_LEVEL` | integer, 0 by default | Highest confidentiality level the service may be used for (2.3) |
 | `accoustic`, `model_quality` | `ACCOUSTIC`, `MODEL_QUALITY` | string | Listed as they are, not used to choose a service |
@@ -68,9 +68,20 @@ it builds the request both depend on it.
 | `nemo` | NeMo models (Parakeet, Canary, fastconformer) |
 | `kaldi` | Kaldi models |
 
-The value must be exactly one of these (case is ignored). A service declaring
-another value is not recognized by any rule: it only receives a request when no
-recognized model can take it.
+The gateway stores and lists the value as declared. Studio looks for `whisper`,
+`cohere`, `qwen` or `nemo` inside it, whatever the case: the `model_type` of
+the checkpoint, or its id, is enough.
+
+| Declared `MODEL_TYPE` | Read by Studio as |
+| --- | --- |
+| `qwen3_asr`, `Qwen/Qwen3-ASR-1.7B-hf` | `qwen` |
+| `cohere_asr`, `CohereLabs/cohere-transcribe-03-2026` | `cohere` |
+| `Whisper`, `openai/whisper-large-v3-turbo` | `whisper` |
+| `voxtral`, `hf`, `kaldi` | no known model |
+
+A value naming none of them is not recognized by any rule: its service only
+receives a request when no recognized model can take it. The names Studio
+looks for are in `studio-api/lib/transcription/modelTypes.js`.
 
 How Studio builds the request from it:
 
@@ -178,8 +189,8 @@ requested diarization.
 
 Nothing new in the heartbeat. Only the values:
 
-- `MODEL_TYPE` of the hf services set to `cohere` and `qwen`, of the Whisper
-  service to `whisper`;
+- `MODEL_TYPE` of the hf services naming `cohere` and `qwen` (`cohere_asr` and
+  `qwen3_asr` are enough, see 2.1), of the Whisper service naming `whisper`;
 - `LANGUAGE` of each service set as in section 4.
 
 `SERVICE_ORDER` (branch `feat/service-order` of linto-transcription-service) is
@@ -188,7 +199,8 @@ not needed: neither the gateway nor Studio reads an order.
 ## 6. Open points
 
 1. **`MODEL_TYPE` of the hf services.** To confirm what they declare today.
-   Until it is `cohere` or `qwen`, Studio does not recognize them.
+   Until it names `cohere` or `qwen`, Studio does not recognize them: a value
+   common to both, such as `hf`, does not tell them apart.
 2. **A service whose transcription worker is down is still listed.** Studio
    asks the gateway for the services at every request, and the gateway only
    lists a service whose linto-transcription-service answers. But `/healthcheck`
