@@ -108,7 +108,7 @@
       "language": {
         "type": "string",
         "nullable": true,
-        "description": "The language of the service (nullable)."
+        "description": "Comma-separated languages the service handles, \"*\" when it detects the language (nullable)."
       }
     },
     "example": {

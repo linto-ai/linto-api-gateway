@@ -72,6 +72,10 @@ The JSON payload should include detailed information about the service:
 - **host**: The URL for the service's main endpoint.
 - **healthcheck**: A URL used to check the service's health status.
 
+A transcription service also declares what the clients need to choose between
+services (`model_type`, `language`, `security_level`): see
+[Transcription service declaration](docs/transcription-service-declaration.md).
+
 ## Registry service on docker event
 
 ### 1. **Overview**

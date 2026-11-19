@@ -91,7 +91,7 @@
       },
       "language": {
         "type": "string",
-        "description": "The language of the service."
+        "description": "Comma-separated languages the service handles, \"*\" when it detects the language."
       },
       "model_quality": {
         "type": "string",

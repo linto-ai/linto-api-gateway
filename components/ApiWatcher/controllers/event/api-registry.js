@@ -20,7 +20,11 @@ module.exports = async function registryService(type, service) {
         if (!service?.name) throw new Error('Service name not provided')
 
         const exist = await lib.existing(service.serviceName)
-        if (exist) return false // We don't register the service it's already exist
+        if (exist) {
+            // Already registered: only what it declares about itself may change
+            const refreshed = await lib.refreshDeclaration(exist, service)
+            return refreshed ? service : false
+        }
 
         const endpoints = Object.keys(service.label.endpoints)
         for (const endpoint of endpoints) {
