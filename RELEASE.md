@@ -1,3 +1,8 @@
+# 0.1.3
+
+- Move the Docker image to Node.js 26.13.0 (previously Node.js 22)
+- Fix the security vulnerabilities reported by npm audit by upgrading the affected dependencies
+
 # 0.1.2
 
 - Fix proxied requests with a JSON/urlencoded body hanging: the global bodyParser consumed the request stream before http-proxy forwarded it, so PUT/POST bodies never reached the upstream service. Re-stream the parsed body on proxyReq.

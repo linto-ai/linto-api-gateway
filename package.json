@@ -1,6 +1,6 @@
 {
   "name": "saas-api-gateway",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Saas api gateway",
   "main": "app.js",
   "scripts": {
